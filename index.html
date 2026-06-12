@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecurityİG - Panel</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: sans-serif; }
+        body { background-color: #000000; color: #ffffff; padding: 30px 15px; text-align: center; }
+        
+        /* Apple Tarzı Sabit Menü */
+        nav {
+            display: flex;
+            justify-content: center;
+            margin: 0 auto 50px auto;
+            background: #1c1c1e;
+            padding: 15px;
+            border-radius: 25px;
+            max-width: 400px;
+        }
+        nav span {
+            color: #86868b;
+            cursor: pointer;
+            font-size: 15px;
+            margin: 0 15px;
+            font-weight: bold;
+            transition: color 0.3s;
+        }
+        nav span.active { color: #ffffff; }
+
+        h1 { font-size: 40px; margin-bottom: 10px; color: #ffffff; letter-spacing: -1px; }
+        .subtitle { color: #86868b; font-size: 18px; margin-bottom: 40px; }
+        
+        /* Sayfa Alanları */
+        .page { display: none; width: 100%; }
+        .page.active { display: block; }
+
+        /* Esnek Apple Kartı */
+        .card {
+            background: #1c1c1e;
+            border-radius: 20px;
+            padding: 30px 20px;
+            width: 100%;
+            max-width: 450px;
+            margin: 0 auto;
+            text-align: left;
+        }
+        .card h2 { font-size: 22px; margin-bottom: 15px; text-align: center; }
+        .card p { color: #86868b; font-size: 15px; line-height: 1.6; margin-bottom: 25px; text-align: center; }
+        
+        input {
+            width: 100%;
+            background: #2c2c2e;
+            border: none;
+            padding: 16px;
+            border-radius: 12px;
+            color: #ffffff;
+            font-size: 16px;
+            margin-bottom: 20px;
+            outline: none;
+        }
+        button {
+            width: 100%;
+            background: #0071e3;
+            color: #ffffff;
+            border: none;
+            padding: 16px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .result-box {
+            margin-top: 20px;
+            padding: 15px;
+            background: #2c2c2e;
+            border-radius: 12px;
+            display: none;
+            font-size: 14px;
+            line-height: 1.6;
+            border-left: 4px solid #0071e3;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- MENÜ (Artık Sayfa Linki Değil Buton Görevi Görüyor) -->
+    <nav>
+        <span id="tab-home" class="active" onclick="switchPage('home')">Ana Sayfa</span>
+        <span id="tab-ip" onclick="switchPage('ip')">IP</span>
+        <span id="tab-sizma" onclick="switchPage('sizma')">Sızma</span>
+    </nav>
+
+    <!-- SAYFA 1: ANA SAYFA -->
+    <div id="page-home" class="page active">
+        <h1>SecurityİG</h1>
+        <p class="subtitle">Siber dünyada güvende kalın.</p>
+        <div class="card">
+            <h2>Gelişmiş Güvenlik Paneli</h2>
+            <p>Anlık IP sorgulamaları gerçekleştirebilir veya hedef sistemler üzerinde simüle edilmiş sızma testleri başlatabilirsiniz.</p>
+            <button onclick="switchPage('ip')">Başla</button>
+        </div>
+    </div>
+
+    <!-- SAYFA 2: IP SORGULAMA -->
+    <div id="page-ip" class="page">
+        <h1>IP İstihbaratı</h1>
+        <p class="subtitle">Detayları anında analiz edin.</p>
+        <div class="card">
+            <h2>// IP Lookup</h2>
+            <input type="text" id="ipInput" placeholder="Örn: 8.8.8.8 (Boşsa kendi IP'niz)">
+            <button onclick="sorgulaIP()">Bilgileri Getir</button>
+            <div id="ipResult" class="result-box"></div>
+        </div>
+    </div>
+
+    <!-- SAYFA 3: SIZMA TESTİ -->
+    <div id="page-sizma" class="page">
+        <h1>Zafiyet Analizi</h1>
+        <p class="subtitle">Sistem açıklarını simüle edin.</p>
+        <div class="card">
+            <h2>// Port Keşfi</h2>
+            <input type="text" id="targetInput" placeholder="Örn: testfire.net">
+            <button onclick="simuleEtSizma()">Tarama Başlat</button>
+            <div id="scanResult" class="result-box" style="font-family: monospace;"></div>
+        </div>
+    </div>
+
+    <script>
+        // SAYFA GEÇİŞ MOTORU
+        function switchPage(pageId) {
+            // Tüm sayfaları ve menü aktifliklerini gizle
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('nav span').forEach(s => s.classList.remove('active'));
+            
+            // İstenen sayfayı ve menüyü aç
+            document.getElementById('page-' + pageId).classList.add('active');
+            document.getElementById('tab-' + pageId).classList.add('active');
+        }
+
+        // IP SORGULAMA FONKSİYONU
+        async function sorgulaIP() {
+            const ip = document.getElementById('ipInput').value;
+            const resultDiv = document.getElementById('ipResult');
+            resultDiv.style.display = "block";
+            resultDiv.innerHTML = "Veri çekiliyor...";
+
+            try {
+                const response = await fetch(`https://ipapi.co/${ip}/json/`);
+                const data = await response.json();
+                if(data.error) {
+                    resultDiv.innerHTML = "❌ Geçersiz IP adresi.";
+                    return;
+                }
+                resultDiv.innerHTML = `
+                    <b>📍 IP:</b> ${data.ip}<br>
+                    <b>🌍 Ülke:</b> ${data.country_name}<br>
+                    <b>🏙️ Şehir:</b> ${data.city}<br>
+                    <b>📡 ISP:</b> ${data.org}
+                `;
+            } catch (error) {
+                resultDiv.innerHTML = "❌ Bağlantı hatası.";
+            }
+        }
+
+        // SIZMA TESTİ FONKSİYONU
+        function simuleEtSizma() {
+            const target = document.getElementById('targetInput').value;
+            const resultDiv = document.getElementById('scanResult');
+            if(!target) { alert("Lütfen hedef girin!"); return; }
+
+            resultDiv.style.display = "block";
+            resultDiv.style.borderLeftColor = "#ff9f0a";
+            resultDiv.innerHTML = `[i] [${target}] taranıyor...<br>`;
+            
+            setTimeout(() => { resultDiv.innerHTML += `[+] Portlar analiz ediliyor...<br>`; }, 1000);
+            setTimeout(() => { 
+                resultDiv.style.borderLeftColor = "#30d158";
+                resultDiv.innerHTML += `<br><b>[ TAMAMLANDI ]</b><br>• Port 80: AÇIK<br>• Port 443: AÇIK<br><br><b>Skor:</b> %85`;
+            }, 2200);
+        }
+    </script>
+</body>
+</html>
